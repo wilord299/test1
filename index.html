@@ -77,6 +77,40 @@ button{font:inherit;cursor:pointer;border:none}
 .carreLum{position:absolute;left:0;top:0;width:var(--T);height:var(--T);border-radius:var(--case-r);z-index:6;pointer-events:none;
   background:rgba(255,45,74,.3);border:3px solid #fff;box-shadow:0 0 22px #fff,0 0 46px var(--rouge),inset 0 0 22px var(--rouge)}
 .mot i.passe{animation:flashBlanc .45s ease-out}
+/* formes de roue */
+.roue.boule{border:none;background:radial-gradient(circle at 34% 30%,#fff 0 8%,#ff9aa8 16%,var(--rouge) 46%,#7a0013 100%);box-shadow:0 0 18px var(--rouge),0 6px 14px #0008}
+.roue.anneau{background:transparent;border:7px solid var(--rouge);box-shadow:0 0 16px var(--rouge),inset 0 0 12px var(--rouge)}
+.roue.anneau::before{content:"";position:absolute;inset:3px;border-radius:50%;border:3px dashed #fff}
+.roue.engrenage{border:none;box-shadow:none;filter:drop-shadow(0 0 8px var(--rouge));
+  background:radial-gradient(circle,#fff 0 10%,var(--rouge) 11% 28%,#ffb3be 29% 33%,var(--rouge) 34% 62%,transparent 63%),repeating-conic-gradient(var(--rouge) 0 13deg,transparent 13deg 26deg);
+  -webkit-mask:radial-gradient(circle,#000 70%,transparent 71%);mask:radial-gradient(circle,#000 70%,transparent 71%)}
+.roue.jr{background:radial-gradient(circle,#fff 0 13%,transparent 14%),repeating-conic-gradient(#0000002e 0 30deg,transparent 30deg 60deg);background-color:var(--jaune)}
+.roue.lettre{display:grid;place-items:center;font:900 calc(var(--T)*.45)/1 Inter,sans-serif;color:#fff;background:radial-gradient(circle at 35% 30%,#ff8a9a,var(--rouge) 55%,#a3001a);text-shadow:0 0 8px #fff}
+/* éclairages du carré */
+.carreLum.cyan{border-color:#c9fbff;background:rgba(62,230,255,.25);box-shadow:0 0 22px var(--accent),0 0 46px var(--accent),inset 0 0 22px var(--accent)}
+.carreLum.or{border-color:#fff3b0;background:rgba(255,214,10,.28);box-shadow:0 0 22px var(--jaune),0 0 50px #ffb000,inset 0 0 22px var(--jaune)}
+.carreLum.arcenciel{animation:teinte .5s linear infinite}
+@keyframes teinte{to{filter:hue-rotate(360deg)}}
+.carreLum.comete{border-color:#fff}
+.carreLum.fantome{border-color:transparent;background:rgba(255,45,74,.35);box-shadow:0 0 20px var(--rouge)}
+/* cadres */
+.cadre.or{border:3px solid var(--jaune);box-shadow:0 0 18px var(--jaune),inset 0 0 14px #ffd60a66;outline:2px solid #ffd60a88;outline-offset:6px}
+.cadre.rouge{border-color:var(--rouge);box-shadow:0 0 20px var(--rouge),inset 0 0 18px #ff2d4a66;outline:2px solid #ff2d4a66;outline-offset:7px}
+.cadre.rouge.go{animation:cadre .6s ease-out forwards,pulseCadre 1.2s .6s ease-in-out infinite}
+@keyframes pulseCadre{50%{box-shadow:0 0 40px var(--rouge),0 0 70px #ff2d4a88,inset 0 0 26px var(--rouge);outline-offset:11px}}
+.cadre.arcenciel{border:none;box-shadow:none;padding:4px;background:conic-gradient(var(--rouge),var(--jaune),var(--accent),var(--violet),var(--rouge));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.cadre.arcenciel.go{animation:cadre .6s ease-out forwards,arcEnCiel 2s linear infinite}
+@keyframes arcEnCiel{from{filter:hue-rotate(0) drop-shadow(0 0 8px #fff)}to{filter:hue-rotate(360deg) drop-shadow(0 0 8px #fff)}}
+.cadre.ampoules{border:6px dotted var(--jaune);box-shadow:none;filter:drop-shadow(0 0 5px var(--jaune))}
+.cadre.ampoules.go{animation:cadre .6s ease-out forwards,chaseCadre .3s .6s steps(1) infinite}
+@keyframes chaseCadre{50%{border-color:#fff6c8;filter:drop-shadow(0 0 9px #fff) drop-shadow(0 0 4px var(--jaune))}}
+.cadre.trace{border:none;box-shadow:none;opacity:1}
+.cadre.trace.go{animation:none}
+.cadre.trace svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cadre.trace rect{x:2px;y:2px;width:calc(100% - 4px);height:calc(100% - 4px);rx:16px;fill:none;stroke:var(--accent);stroke-width:3;
+  stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 6px var(--accent)) drop-shadow(0 0 12px var(--accent));animation:trace .8s ease-in-out forwards}
+@keyframes trace{to{stroke-dashoffset:0}}
 .vH .mot.gagne i{animation:saute .5s calc(var(--k)*70ms) both}
 
 /* ===== A : balayage du projecteur ===== */
@@ -215,6 +249,82 @@ function etincelles(t,n=8,col){
     if(col) e.style.setProperty('--c',col); t.appendChild(e); setTimeout(()=>e.remove(),900); }
 }
 
+/* ===================== FAMILLE H : moteur commun ===================== */
+async function sequenceH(o){
+  const m=$('mot'), ts=tuiles(); await pause(300);
+  // 1) cercle jaune → carré rouge, lettre par lettre
+  for(const t of ts){ t.classList.add('y'); jouer('jaune'); await pause(210);
+    t.classList.remove('y'); allumer(t); jouer('rouge'); await pause(120); }
+  await pause(100);
+  const X=ts.map(t=>t.offsetLeft), x0=X[0], dist=X[4]-X[0], T=ts[0].offsetWidth;
+  const flash=t=>{t.classList.remove('revele','passe');void t.offsetWidth;t.classList.add('passe');};
+
+  // 2) la roue
+  const s=T*(o.taille||1), chemin=o.chemin||'droit', dur=o.duree||(chemin==='rebond'?950:chemin==='allerRetour'?1000:700);
+  const r=document.createElement('div'); r.className='roue '+(o.roue||'rayons');
+  r.style.width=r.style.height=s+'px'; r.style.left=(x0+(T-s)/2)+'px';
+  const yb={droit:(T-s)/2,dessus:-s-4,dessous:T+8,rebond:-s-4,allerRetour:(T-s)/2}[chemin];
+  r.style.top=yb+'px'; if(o.roue==='lettre') r.textContent='M';
+  m.appendChild(r);
+  const k=360/(Math.PI*s), tr=(x,y=0)=>`translate(${x}px,${y}px) rotate(${x*k}deg)`;
+  let frames;
+  if(chemin==='rebond'){ const h=-T*(o.haut||.8); frames=[];
+    for(let i=0;i<5;i++){ frames.push({transform:tr(X[i]-x0),offset:i/4});
+      if(i<4) frames.push({transform:tr((X[i]+X[i+1])/2-x0,h),offset:(i+.5)/4,easing:'ease-in'}); }
+    frames.forEach(f=>{ if(!f.easing) f.easing='ease-out'; });
+    ts.forEach((t,i)=>plus_tard(()=>{flash(t);ton(500+i*90,0,.08,'triangle',.12);},i/4*dur));
+  } else if(chemin==='allerRetour'){
+    frames=[{transform:tr(0)},{transform:tr(dist),offset:.5},{transform:tr(0)}];
+    ts.forEach((t,i)=>{ plus_tard(()=>flash(t),(X[i]-x0)/dist*dur/2); plus_tard(()=>flash(t),dur-(X[i]-x0)/dist*dur/2); });
+    for(let i=0;i<12;i++) plus_tard(()=>ton(300+(i<6?i:12-i)*40,0,.05,'triangle',.08),i*dur/12);
+  } else {
+    frames=[{transform:tr(0)},{transform:tr(dist)}];
+    ts.forEach((t,i)=>plus_tard(()=>flash(t),(X[i]-x0)/dist*dur));
+    for(let i=0;i<8;i++) plus_tard(()=>ton(320+i*25,0,.05,'triangle',.08),i*dur/8);
+  }
+  r.animate(frames,{duration:dur,easing:chemin==='rebond'?'linear':'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
+  r.animate([{opacity:0},{opacity:1,offset:.08},{opacity:1}],{duration:dur,fill:'forwards'});
+  if(o.roue==='jr') r.animate([{backgroundColor:'#ffd60a',boxShadow:'0 0 20px #ffd60a'},{backgroundColor:'#ff2d4a',boxShadow:'0 0 34px #ff2d4a'}],{duration:dur,fill:'forwards'});
+  await pause(dur);
+  r.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}); plus_tard(()=>r.remove(),160);
+
+  // 3) le carré lumineux
+  const typeC=o.carre||'blanc', carres=[];
+  const nouveauCarre=(x,cls)=>{const c=document.createElement('div'); c.className='carreLum '+cls; c.style.left=x+'px'; m.appendChild(c); carres.push(c); return c;};
+  let xFin=dist, dc=600;
+  if(typeC==='double'){
+    xFin=X[2]-x0; dc=450;
+    const a=nouveauCarre(x0,'blanc'), b=nouveauCarre(X[4],'blanc');
+    a.animate([{transform:'translateX(0)',opacity:0},{opacity:1,offset:.15},{transform:`translateX(${xFin}px)`,opacity:1}],{duration:dc,easing:'ease-in',fill:'forwards'});
+    b.animate([{transform:'translateX(0)',opacity:0},{opacity:1,offset:.15},{transform:`translateX(${-(X[4]-X[2])}px)`,opacity:1}],{duration:dc,easing:'ease-in',fill:'forwards'});
+    [[0,4],[1,3],[2]].forEach((g,i)=>plus_tard(()=>g.forEach(j=>flash(ts[j])),60+i*170));
+    glisse(300,900,.45); glisse(1200,600,.45,.05);
+  } else {
+    const n=typeC==='comete'?5:1;
+    for(let j=0;j<n;j++){ const c=nouveauCarre(x0,typeC+(j?' fantome':''));
+      if(j) c.style.opacity=0;
+      c.animate([{transform:'translateX(0) scale(.6)',opacity:0},{transform:'translateX(0) scale(1)',opacity:j?.5-j*.08:1,offset:.12},{transform:`translateX(${dist}px) scale(${j?1-j*.12:1})`,opacity:j?.5-j*.08:1}],{duration:dc,delay:j*45,easing:'ease-in',fill:'forwards'}); }
+    ts.forEach((t,i)=>plus_tard(()=>flash(t),70+(X[i]-x0)/dist*(dc-120)));
+    glisse(300,1200,.6);
+  }
+  await pause(dc+(typeC==='comete'?180:20));
+
+  // 4) l'éclat, comme un mot gagné
+  carres.forEach(c=>c.animate([{transform:`translateX(${c===carres[1]&&typeC==='double'?-(X[4]-X[2]):xFin}px) scale(1)`,opacity:1},{transform:`translateX(${c===carres[1]&&typeC==='double'?-(X[4]-X[2]):xFin}px) scale(3)`,opacity:0}],{duration:350,fill:'forwards'}));
+  $('blanc').classList.add('go'); m.classList.add('gagne'); jouer('gagne'); confettis();
+  const e=o.eclat;
+  if(e==='rayons'||e==='tout'){ const g=document.createElement('div'); g.className='grandsRayons'; m.prepend(g); void g.offsetWidth; g.classList.add('go'); }
+  if(e==='onde'||e==='tout'){ const g=document.createElement('span'); g.className='grandeOnde'; m.appendChild(g); }
+  if(e==='etincelles'||e==='tout') ts.forEach(t=>etincelles(t,8));
+  await pause(350); carres.forEach(c=>c.remove());
+
+  // 5) le cadre
+  const f=document.createElement('div'); f.className='cadre '+(o.cadre||'cyan');
+  if(o.cadre==='trace') f.innerHTML='<svg><rect pathLength="100"/></svg>';
+  m.prepend(f); void f.offsetWidth; f.classList.add('go');
+  await pause(250); m.classList.remove('gagne'); m.classList.add('fini'); finir();
+}
+
 /* ===================== LES VARIANTES ===================== */
 const V=[
  {id:'0', nom:'Actuelle (référence)', desc:'L’ouverture telle qu’elle est dans le jeu aujourd’hui.', ref:true,
@@ -222,32 +332,20 @@ const V=[
     for(const t of tuiles()){ allumer(t); jouer('rouge'); await pause(260); }
     $('mot').classList.add('fini'); jouer('gagne'); await pause(300); finir(); }},
 
- {id:'H', nom:'Jaune → rouge, roue, carré, éclat', desc:'Chaque lettre arrive en cercle jaune puis devient rouge ; une roue rouge roule sur le mot, un carré lumineux passe, ça éclate comme un mot gagné, puis le cadre lumineux.', nouveau:true,
-  async run(){ const m=$('mot'), ts=tuiles(); await pause(300);
-    // 1) cercle jaune → carré rouge, lettre par lettre
-    for(const t of ts){ t.classList.add('y'); jouer('jaune'); await pause(210);
-      t.classList.remove('y'); allumer(t); jouer('rouge'); await pause(120); }
-    await pause(100);
-    const x0=ts[0].offsetLeft, x1=ts[4].offsetLeft, dist=x1-x0, T=ts[0].offsetWidth;
-    // 2) roue rouge qui roule du début à la fin
-    const r=document.createElement('div'); r.className='roue'; r.style.left=x0+'px'; m.appendChild(r);
-    const tours=dist/(Math.PI*T)*360;
-    r.animate([{transform:'translateX(0) rotate(0)',opacity:0},{opacity:1,offset:.1},{transform:`translateX(${dist}px) rotate(${tours}deg)`,opacity:1}],{duration:700,easing:'ease-in-out',fill:'forwards'});
-    for(let k=0;k<8;k++) plus_tard(()=>ton(320+k*25,0,.05,'triangle',.08),k*85);
-    await pause(700); r.animate([{opacity:1,transform:`translateX(${dist}px) scale(1)`},{opacity:0,transform:`translateX(${dist}px) scale(.6)`}],{duration:150,fill:'forwards'});
-    // 3) carré rouge lumineux du début à la fin
-    const c=document.createElement('div'); c.className='carreLum'; c.style.left=x0+'px'; m.appendChild(c);
-    c.animate([{transform:'translateX(0) scale(.6)',opacity:0},{transform:'translateX(0) scale(1)',opacity:1,offset:.12},{transform:`translateX(${dist}px) scale(1)`,opacity:1}],{duration:600,easing:'ease-in',fill:'forwards'});
-    glisse(300,1200,.6);
-    ts.forEach((t,k)=>plus_tard(()=>{t.classList.remove('revele','passe');void t.offsetWidth;t.classList.add('passe');},70+k*130));
-    await pause(620); r.remove();
-    // 4) éclat, comme un mot gagné
-    c.animate([{transform:`translateX(${dist}px) scale(1)`,opacity:1},{transform:`translateX(${dist}px) scale(3)`,opacity:0}],{duration:350,fill:'forwards'});
-    $('blanc').classList.add('go'); m.classList.add('gagne'); jouer('gagne'); confettis();
-    await pause(350); c.remove();
-    // 5) encadré par le cadre lumineux
-    const f=document.createElement('div'); f.className='cadre'; m.prepend(f); void f.offsetWidth; f.classList.add('go');
-    await pause(250); m.classList.remove('gagne'); m.classList.add('fini'); finir(); }},
+ {id:'H', nom:'Jaune → rouge, roue, carré, éclat', desc:'La version de base : roue rouge à rayons, carré blanc lumineux, confettis, cadre cyan.', famille:true,
+  run:()=>sequenceH({})},
+ {id:'H1', nom:'Boule sur les lettres · cadre doré', desc:'Une boule rouge brillante roule par-dessus les cases ; carré cyan ; éclat en rayons ; double cadre doré.', famille:true,
+  run:()=>sequenceH({roue:'boule',chemin:'dessus',taille:.6,carre:'cyan',eclat:'rayons',cadre:'or'})},
+ {id:'H2', nom:'Anneau qui saute de lettre en lettre', desc:'Un anneau néon rebondit sur chaque lettre ; carré en comète avec traînée ; onde de choc ; cadre arc-en-ciel qui tourne.', famille:true,
+  run:()=>sequenceH({roue:'anneau',chemin:'rebond',taille:.7,carre:'comete',eclat:'onde',cadre:'arcenciel'})},
+ {id:'H3', nom:'Engrenage sous le mot · cadre qui se dessine', desc:'Un engrenage roule sous la rangée comme sur un rail ; carré doré ; étincelles ; le cadre se trace tout seul.', famille:true,
+  run:()=>sequenceH({roue:'engrenage',chemin:'dessous',taille:.7,carre:'or',eclat:'etincelles',cadre:'trace'})},
+ {id:'H4', nom:'Roue jaune qui rougit · aller-retour', desc:'La roue part jaune et devient rouge en roulant, fait l’aller-retour ; deux carrés se rejoignent au centre ; cadre d’ampoules.', famille:true,
+  run:()=>sequenceH({roue:'jr',chemin:'allerRetour',carre:'double',eclat:'rayons',cadre:'ampoules'})},
+ {id:'H5', nom:'Grande roue rapide · arc-en-ciel', desc:'Une grande roue file sur le mot ; carré qui change de couleur ; onde ; cadre rouge qui pulse.', famille:true,
+  run:()=>sequenceH({roue:'rayons',chemin:'droit',taille:1.25,duree:520,carre:'arcenciel',eclat:'onde',cadre:'rouge'})},
+ {id:'H6', nom:'Roue « M » qui bondit haut', desc:'Une pastille avec le M fait de grands bonds sur les lettres ; carré blanc ; tous les éclats ; cadre cyan.', famille:true,
+  run:()=>sequenceH({roue:'lettre',chemin:'rebond',taille:.75,haut:1.3,carre:'blanc',eclat:'tout',cadre:'cyan'})},
 
  {id:'A', nom:'Balayage du projecteur', desc:'Un faisceau de lumière passe sur la rangée et allume chaque lettre à son passage, puis tout le mot flashe.',
   async run(){ const m=$('mot'), f=document.createElement('div'); f.className='faisceau'; m.appendChild(f);
@@ -301,7 +399,7 @@ const V=[
 ];
 
 /* ===================== NAVIGATION ===================== */
-$('liste').innerHTML=V.map(v=>`<button class="carte ${v.ref?'ref':''}" data-id="${v.id}"><small>${v.ref?'RÉFÉRENCE':'VARIANTE '+v.id}${v.nouveau?' · NOUVELLE':''}</small><b>${v.nom}</b><span>${v.desc}</span></button>`).join('');
+$('liste').innerHTML=V.map(v=>`<button class="carte ${v.ref?'ref':''}" data-id="${v.id}"><small>${v.ref?'RÉFÉRENCE':'VARIANTE '+v.id}${v.famille&&v.id!=='H'?' · NOUVELLE':''}</small><b>${v.nom}</b><span>${v.desc}</span></button>`).join('');
 document.querySelectorAll('.carte').forEach(c=>c.onclick=()=>{contexte(); location.hash=c.dataset.id;});
 $('retour').onclick=()=>location.hash='';
 $('rejouer').onclick=()=>{contexte(); route();};
