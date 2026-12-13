@@ -3,367 +3,281 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Motus — modèles d'écran d'accueil</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<title>Motus — variantes de l'ouverture</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{font-family:'Nunito',system-ui,sans-serif;background:#0b0f1a;color:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent}
-  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-  .screen.active{display:flex}
+@font-face{font-family:Inter;font-weight:800;src:url(fonts/inter-latin-800-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Orbitron;font-weight:900;src:url(fonts/orbitron-latin-900-normal.woff2) format("woff2");font-display:swap}
+:root{
+  --rouge:#ff2d4a; --jaune:#ffd60a; --accent:#3ee6ff; --accent-encre:#05070f; --violet:#9b7bff;
+  --fond:radial-gradient(ellipse at 50% -10%,#1d2f7a 0,#0a0f26 52%,#05070f 100%) #05070f;
+  --encre:#eef3ff; --doux:#a3afd0; --case:rgba(255,255,255,.05); --case-bord:rgba(120,170,255,.28); --case-r:10px;
+  --T:clamp(54px,16vw,70px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;font-weight:800;background:#05070f;color:var(--encre);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;overflow:hidden;background:var(--fond);text-align:center;padding:24px}
+.screen.active{display:flex}
 
-  .topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));z-index:50}
-  .pill{background:rgba(255,255,255,.14);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);color:#fff;font:700 14px 'Nunito';padding:8px 14px;border-radius:999px;cursor:pointer}
-  .pill:active{transform:scale(.96)}
-  .play{margin-top:30px;font:900 20px 'Nunito';letter-spacing:2px;padding:14px 46px;border-radius:999px;border:none;cursor:pointer;opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s}
-  .play.show{opacity:1;transform:none}
-  .tag{margin-top:16px;font-size:16px;opacity:0;transition:opacity .4s;text-align:center;padding:0 20px}
-  .tag.show{opacity:.9}
-  .title{font:400 clamp(40px,12vw,70px) 'Bungee';letter-spacing:4px;opacity:0;transform:scale(.5);transition:opacity .3s,transform .4s cubic-bezier(.2,1.6,.4,1)}
-  .title.show{opacity:1;transform:none}
+/* ---------- menu ---------- */
+#menu{justify-content:flex-start;overflow-y:auto;gap:0;padding:36px 16px}
+#menu h1{font:900 30px Orbitron,sans-serif;letter-spacing:4px;color:#fff;text-shadow:0 0 18px var(--accent)}
+#menu p{color:var(--doux);font-weight:500;margin:8px 0 22px;font-size:15px;max-width:520px}
+.liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;width:100%;max-width:900px}
+.carte{text-align:left;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(62,230,255,.3);color:var(--encre);transition:transform .15s,box-shadow .15s}
+.carte:hover{transform:translateY(-3px);box-shadow:0 0 24px rgba(62,230,255,.25)}
+.carte small{display:block;font:900 11px Orbitron,sans-serif;letter-spacing:2px;color:var(--accent);margin-bottom:6px}
+.carte b{display:block;font-size:18px;margin-bottom:4px}
+.carte span{font-weight:500;font-size:14px;color:var(--doux)}
+.carte.ref{border-color:var(--rouge)} .carte.ref small{color:var(--rouge)}
 
-  /* ---------- MENU ---------- */
-  #menu{background:radial-gradient(circle at 50% 0%,#1d2a52,#0b0f1a 70%);justify-content:flex-start;overflow-y:auto;padding:40px 18px}
-  #menu h1{font:400 34px 'Bungee';letter-spacing:3px;margin-top:10px}
-  #menu p.sub{opacity:.7;margin:6px 0 26px;text-align:center}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;width:100%;max-width:960px}
-  .card{border-radius:18px;padding:20px;cursor:pointer;border:1px solid rgba(255,255,255,.12);transition:transform .2s,box-shadow .2s;min-height:140px;display:flex;flex-direction:column;justify-content:space-between}
-  .card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
-  .card .n{font:400 13px 'Bungee';opacity:.75}
-  .card h2{font:900 21px 'Nunito';margin:8px 0 4px}
-  .card span{font-size:14px;opacity:.85}
-  .new{display:inline-block;background:#fff;color:#000;font:900 11px 'Nunito';padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
-  .c1{background:linear-gradient(135deg,#1e4fd8,#0f2a7a)}
-  .c2{background:linear-gradient(135deg,#7b2ff7,#f107a3)}
-  .c3{background:linear-gradient(135deg,#d62828,#f4a300)}
-  .c4{background:linear-gradient(135deg,#ff8a00,#e85d04)}
-  .c5{background:linear-gradient(135deg,#2a9d8f,#1d5c63)}
-  .c6{background:linear-gradient(135deg,#3a0ca3,#4361ee)}
-  .sound{margin-top:22px;font-size:13px;opacity:.6;text-align:center}
+/* ---------- commun (copié de l'app) ---------- */
+.topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));z-index:20}
+.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px}
+.nom{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));font:900 11px Orbitron,sans-serif;letter-spacing:2px;color:var(--doux);opacity:.6;z-index:2}
+.screen>*{position:relative;z-index:1}
+.screen>.topbar,.screen>.nom{position:absolute;z-index:20}
+.fond{position:absolute!important;inset:0;z-index:0!important;overflow:hidden;pointer-events:none}
+.fond i{position:absolute;left:var(--x);bottom:-80px;width:var(--t);height:var(--t);border-radius:22%;display:grid;place-items:center;
+  font:900 calc(var(--t)*.55)/1 Inter,sans-serif;font-style:normal;color:var(--encre);border:1px solid var(--case-bord);background:var(--case);opacity:.18;
+  animation:flotte var(--d) linear var(--dl) infinite}
+.fond i.r{background:var(--rouge);border-color:transparent;color:#fff;opacity:.22;box-shadow:0 0 18px var(--rouge)}
+.fond i.y{border-radius:50%;background:var(--jaune);border-color:transparent;color:#05070f;opacity:.22}
+@keyframes flotte{100%{transform:translateY(calc(-100vh - 140px)) rotate(var(--rot))}}
 
-  /* ---------- 1 : LETTRES + BIPS ---------- */
-  #s1{background:radial-gradient(circle at 50% 40%,#2453d6,#0a1c5c 75%)}
-  .row{display:flex;gap:clamp(6px,2vw,12px)}
-  .t1{width:clamp(52px,15vw,92px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:400 clamp(30px,9vw,58px) 'Bungee';background:#1b3ea8;border:3px solid #6f9bff55;border-radius:10px;color:transparent}
-  .t1.on{background:#e63946;color:#fff;border-color:#fff;animation:pop .3s ease-out}
-  @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
-  #s1 .play{background:#ffd60a;color:#0a1c5c}
+.mot{display:flex;justify-content:center;gap:clamp(6px,2vw,10px);position:relative}
+.mot i{width:var(--T);height:var(--T);border-radius:var(--case-r);display:grid;place-items:center;position:relative;
+  font:900 clamp(28px,9vw,40px)/1 Inter,sans-serif;font-style:normal;background:var(--case);border:1px solid var(--case-bord)}
+.mot i b{opacity:0;transform:scale(.4);transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1);position:relative;z-index:2}
+.mot i.r{background:linear-gradient(180deg,color-mix(in srgb,var(--rouge) 80%,#fff),var(--rouge));border-color:transparent;color:#fff;box-shadow:0 0 18px var(--rouge),inset 0 1px 0 #fff6}
+.mot i.r b{opacity:1;transform:none;text-shadow:0 0 10px #fff8}
+.mot i.revele{animation:revele .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes revele{0%{transform:scale(.3);filter:brightness(2.4)}55%{transform:scale(1.28);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
+.mot i::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+  background:linear-gradient(115deg,transparent 35%,#ffffff90 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;opacity:0}
+.mot.fini i{animation:vague 4.5s ease-in-out infinite;animation-delay:calc(var(--k)*.12s + .3s)}
+.mot.fini i::after{animation:reflet 4.5s ease-in-out infinite;animation-delay:calc(var(--k)*.12s + .3s)}
+@keyframes vague{0%,12%,100%{transform:none}5%{transform:translateY(-9px) scale(1.06)}}
+@keyframes reflet{0%,8%{opacity:1;background-position:120% 0}18%,100%{opacity:0;background-position:-30% 0}}
+.sous{max-width:300px;font-size:15px;font-weight:500;color:var(--doux);opacity:0}
+.tap{margin-top:14px;padding:14px 26px;border-radius:16px;background:var(--accent);color:var(--accent-encre);font-weight:800;font-size:17px;opacity:0}
+.montre .sous{animation:apparait .5s both}
+.montre .tap{animation:apparait .5s .15s both,pulseTap 1.6s .8s ease-in-out infinite}
+@keyframes apparait{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulseTap{0%,100%{opacity:1;transform:none}50%{opacity:1;transform:scale(1.05)}}
 
-  /* ---------- 2 : OUVERTURE CIRCULAIRE ---------- */
-  #s2{background:#000}
-  .iris{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#ff4ecd,#7b2ff7 45%,#1a0638 80%);clip-path:circle(0% at 50% 50%);display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .iris.open{animation:iris .7s cubic-bezier(.7,0,.2,1) forwards}
-  @keyframes iris{to{clip-path:circle(75% at 50% 50%)}}
-  .orbit{position:relative;width:min(78vw,360px);aspect-ratio:1}
-  .slide{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;margin:-23% 0 0 -23%;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.5);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:900;opacity:0;padding:8px}
-  .slide b{font:400 clamp(24px,7vw,36px) 'Bungee'}
-  .slide small{font-size:clamp(11px,3vw,14px);opacity:.9}
-  .ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(255,255,255,.35);opacity:0}
-  .word2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);font:400 clamp(42px,13vw,74px) 'Bungee';letter-spacing:4px;text-shadow:0 6px 0 #3b0a6b,0 0 30px #fff8}
-  .word2.show{animation:land .5s cubic-bezier(.2,1.6,.4,1) forwards}
-  @keyframes land{to{transform:translate(-50%,-50%) scale(1)}}
-  #s2 .play{background:#fff;color:#7b2ff7}
+/* ===== A : balayage du projecteur ===== */
+.faisceau{position:absolute;top:-40%;bottom:-40%;width:70px;left:-90px;z-index:4;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);filter:blur(6px);transform:skewX(-14deg)}
+.faisceau.passe{animation:balaie var(--dur,1.4s) linear forwards}
+@keyframes balaie{0%{left:-90px;opacity:1}92%{opacity:1}100%{left:calc(100% + 20px);opacity:0}}
+.flash .mot i.r{animation:flashBlanc .5s ease-out}
+@keyframes flashBlanc{0%{filter:brightness(3.2);box-shadow:0 0 50px #fff,0 0 90px var(--rouge)}100%{filter:none}}
 
-  /* ---------- 3 : GRILLE ---------- */
-  #s3{background:#0d3b8a;background-image:linear-gradient(#ffffff0d 2px,transparent 2px),linear-gradient(90deg,#ffffff0d 2px,transparent 2px);background-size:40px 40px}
-  .board{display:flex;flex-direction:column;gap:clamp(5px,1.4vw,9px)}
-  .t3{width:clamp(50px,14.5vw,84px);aspect-ratio:1;perspective:500px}
-  .t3 .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .3s}
-  .t3.flip .in{transform:rotateX(180deg)}
-  .t3 .f,.t3 .b{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font:400 clamp(28px,8.5vw,52px) 'Bungee';border-radius:6px}
-  .t3 .f{background:#1e5fd0;border:2px solid #5d8ff0}
-  .t3 .b{transform:rotateX(180deg);color:#fff;isolation:isolate}
-  .b.red{background:#d62828;box-shadow:inset 0 -5px 0 #9b1b1b}
-  .b.yel{background:#1e5fd0}
-  .b.yel::before{content:"";position:absolute;inset:8%;border-radius:50%;background:#f4c20d;z-index:-1}
-  .b.blue{background:#1e5fd0}
-  #s3 .play{background:#f4c20d;color:#0d3b8a}
+/* ===== B : ampoules (chapiteau) ===== */
+.vB .mot i{border-radius:12px}
+.vB .mot i::before{content:"";position:absolute;inset:-9px;border-radius:16px;border:4px dotted rgba(255,214,10,.18);z-index:0}
+.vB .mot i.r::before{border-color:var(--jaune);filter:drop-shadow(0 0 4px var(--jaune)) drop-shadow(0 0 8px var(--jaune))}
+.vB .mot.chase i::before{animation:chase .32s steps(1) infinite;animation-delay:calc(var(--k)*-.16s)}
+@keyframes chase{50%{border-color:#fff4c2;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--jaune))}}
 
-  /* ---------- 4 : ORANGE VUE D'EN HAUT ---------- */
-  #s4{background:radial-gradient(circle at 50% 35%,#fff3e0,#ffd8a8 55%,#f4a261)}
-  #s4 .title{color:#e85d04;text-shadow:0 4px 0 #9a3412;margin-top:14px}
-  #s4 .tag{color:#7c2d12}
-  .orange{width:min(78vw,340px);aspect-ratio:1;transform:scale(0) rotate(-120deg);transition:transform .55s cubic-bezier(.2,1.4,.4,1)}
-  .orange.in{transform:scale(1) rotate(0)}
-  .orange .seg{transition:transform .22s cubic-bezier(.2,1.8,.5,1),filter .2s;filter:saturate(.35) brightness(1.15)}
-  .orange .seg.lit{filter:none}
-  .orange text{font-family:'Bungee',sans-serif;font-size:30px;fill:#fff;opacity:0;transition:opacity .15s;paint-order:stroke;stroke:#9a3412;stroke-width:3px}
-  .orange .seg.lit text{opacity:1}
-  #s4 .pill{background:rgba(124,45,18,.75);border-color:transparent}
-  #s4 .play{background:#e85d04;color:#fff;box-shadow:0 5px 0 #9a3412}
+/* ===== C : éclats (rayons) ===== */
+.rayons{position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;margin:-150% 0 0 -150%;border-radius:50%;z-index:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0 6deg,transparent 6deg 22deg);
+  -webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);
+  transform:scale(0) rotate(0);opacity:0}
+.rayons.go{animation:rayon .7s ease-out forwards}
+@keyframes rayon{0%{transform:scale(.2) rotate(0);opacity:1}100%{transform:scale(1.2) rotate(60deg);opacity:0}}
+.grandsRayons{position:absolute;left:50%;top:50%;width:min(170vw,900px);aspect-ratio:1;margin:calc(min(170vw,900px)/-2) 0 0 calc(min(170vw,900px)/-2);z-index:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rouge) 45%,transparent) 0 7deg,transparent 7deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 5%,transparent 60%);mask:radial-gradient(circle,#000 5%,transparent 60%);opacity:0;transform:scale(.3)}
+.grandsRayons.go{animation:ouvreRayons .6s ease-out forwards,tourne 14s linear infinite}
+@keyframes ouvreRayons{to{opacity:.7;transform:scale(1)}}
+@keyframes tourne{to{rotate:360deg}}
+.blanc{position:absolute!important;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9!important}
+.blanc.go{animation:eclair .45s ease-out}
+@keyframes eclair{0%{opacity:.85}100%{opacity:0}}
 
-  /* ---------- 5 : BOUTONS 3D ---------- */
-  #s5{background:linear-gradient(#1d5c63,#0e2f33)}
-  .keys{display:flex;gap:clamp(8px,2.4vw,16px);transform:perspective(700px) rotateX(28deg);padding-bottom:14px}
-  .key{width:clamp(52px,15vw,86px);aspect-ratio:1;border-radius:16px;background:linear-gradient(#f1f5f9,#cbd5e1);box-shadow:0 12px 0 #64748b,0 18px 20px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:400 clamp(28px,8.5vw,50px) 'Bungee';color:transparent;transition:transform .09s,box-shadow .09s,background .2s,color .1s}
-  .key.down{transform:translateY(10px);box-shadow:0 2px 0 #64748b,0 4px 6px rgba(0,0,0,.4)}
-  .key.on{background:linear-gradient(#ffd166,#f4a300);box-shadow:0 12px 0 #b45309,0 18px 22px rgba(0,0,0,.45),0 0 30px #ffd16688;color:#7c2d12}
-  .key.on.down{box-shadow:0 2px 0 #b45309,0 4px 6px rgba(0,0,0,.4)}
-  #s5 .title{margin-top:22px;text-shadow:0 5px 0 #0b2427}
-  #s5 .play{background:#ffd166;color:#0e2f33;box-shadow:0 6px 0 #b45309}
+/* ===== D : ondes ===== */
+.onde{position:absolute;left:50%;top:50%;width:100%;height:100%;margin:-50% 0 0 -50%;border-radius:inherit;border:3px solid var(--rouge);z-index:0;pointer-events:none;
+  box-shadow:0 0 14px var(--rouge),inset 0 0 14px var(--rouge);animation:onde .8s ease-out forwards}
+@keyframes onde{0%{transform:scale(1);opacity:1}100%{transform:scale(2.6);opacity:0;border-radius:50%}}
+.grandeOnde{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:4px solid #fff;z-index:0;pointer-events:none;
+  box-shadow:0 0 30px var(--accent),inset 0 0 30px var(--accent);animation:grandeOnde 1s ease-out forwards}
+@keyframes grandeOnde{0%{transform:scale(.3);opacity:1}100%{transform:scale(7);opacity:0}}
+.respire .mot i.r{animation:respire 1.4s ease-in-out infinite}
+@keyframes respire{50%{box-shadow:0 0 34px var(--rouge),0 0 60px color-mix(in srgb,var(--rouge) 50%,transparent),inset 0 1px 0 #fff6}}
 
-  /* ---------- 6 : BOUTONS EN ROND (VUE DU DESSUS) ---------- */
-  #s6{background:radial-gradient(circle at 50% 45%,#4361ee,#1b1464 75%)}
-  .dial{position:relative;width:min(80vw,340px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2b2d8f,#14125a);box-shadow:inset 0 0 0 10px #ffffff10,0 20px 40px rgba(0,0,0,.5);transform:scale(0);transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
-  .dial.in{transform:scale(1)}
-  .btn{position:absolute;width:27%;aspect-ratio:1;margin:-13.5% 0 0 -13.5%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8ea2ff,#4361ee 60%,#2a3cb0);box-shadow:0 7px 0 #1a237e,0 10px 14px rgba(0,0,0,.45),inset 0 3px 4px #ffffff66;display:flex;align-items:center;justify-content:center;font:400 clamp(24px,7.5vw,40px) 'Bungee';color:transparent;transition:transform .09s,box-shadow .09s,background .2s}
-  .btn.down{transform:translateY(6px);box-shadow:0 1px 0 #1a237e,0 2px 4px rgba(0,0,0,.4),inset 0 3px 4px #ffffff66}
-  .btn.on{background:radial-gradient(circle at 35% 30%,#ff9aa2,#ef233c 60%,#a4161a);box-shadow:0 7px 0 #6a040f,0 10px 14px rgba(0,0,0,.45),inset 0 3px 4px #ffffff77,0 0 24px #ef233c99;color:#fff}
-  .btn.on.down{box-shadow:0 1px 0 #6a040f,0 2px 4px rgba(0,0,0,.4),inset 0 3px 4px #ffffff77}
-  .hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);font:400 clamp(20px,6vw,30px) 'Bungee';letter-spacing:2px;background:#fff;color:#1b1464;padding:8px 14px;border-radius:99px;box-shadow:0 5px 0 #a5b4fc;transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
-  .hub.show{transform:translate(-50%,-50%) scale(1)}
-  #s6 .play{background:#ef233c;color:#fff;box-shadow:0 5px 0 #6a040f}
+/* ===== E : étincelles, depuis le centre ===== */
+.etincelle{position:absolute;width:10px;height:10px;z-index:5;pointer-events:none;left:50%;top:50%;
+  background:radial-gradient(circle,#fff 0 20%,var(--c,#ffd60a) 30%,transparent 70%);
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+  animation:etincelle .8s ease-out forwards}
+@keyframes etincelle{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.6) rotate(180deg);opacity:0}}
+.scintille{position:absolute;width:14px;height:14px;z-index:5;pointer-events:none;background:#fff;
+  clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 4px #fff);
+  animation:scint 1.2s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes scint{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(1) rotate(90deg)}}
+
+/* ===== F : victoire (comme une grille gagnée) ===== */
+.vF .mot.gagne i{animation:saute .5s calc(var(--k)*70ms) both}
+@keyframes saute{40%{transform:translateY(-14px) scale(1.08)}}
+.confettis{position:absolute!important;inset:0;pointer-events:none;z-index:6!important}
+.confettis span{position:absolute;left:50%;top:45%;width:9px;height:14px;border-radius:2px;animation:eclat 1.5s cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes eclat{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+
+/* ===== G : allumage néon des cases ===== */
+.vG .mot i{transition:box-shadow .1s}
+.vG .mot i.vacille{animation:vacille .4s steps(1) both}
+@keyframes vacille{0%,30%,60%{background:var(--case);box-shadow:none;border-color:var(--case-bord)}15%,45%,100%{background:linear-gradient(180deg,color-mix(in srgb,var(--rouge) 80%,#fff),var(--rouge));box-shadow:0 0 28px var(--rouge)}}
+.vG .mot i.vacille b{animation:vacilleB .4s steps(1) both}
+@keyframes vacilleB{0%,30%,60%{opacity:0}15%,45%,100%{opacity:1}}
+.cadre{position:absolute!important;inset:-14px -16px;border-radius:18px;border:2px solid var(--accent);opacity:0;pointer-events:none;z-index:0!important;
+  box-shadow:0 0 20px var(--accent),inset 0 0 20px color-mix(in srgb,var(--accent) 50%,transparent)}
+.cadre.go{animation:cadre .6s ease-out forwards}
+@keyframes cadre{0%{opacity:0;transform:scale(1.3)}60%{opacity:1}100%{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 
-<!-- ================= MENU ================= -->
 <section id="menu" class="screen active">
   <h1>MOTUS</h1>
-  <p class="sub">Choisis un modèle d'écran d'accueil (3 à 4 secondes chacun)</p>
-  <div class="grid">
-    <div class="card c1" data-go="1"><div class="n">Modèle 1</div><div><h2>Lettre par lettre</h2><span>Le mot s'inscrit une lettre à la fois, avec un bip à chaque lettre.</span></div></div>
-    <div class="card c2" data-go="2"><div class="n">Modèle 2</div><div><h2>Ouverture circulaire</h2><span>Fenêtre qui s'ouvre en cercle, mini-présentation qui tourne, MOTUS au centre.</span></div></div>
-    <div class="card c3" data-go="3"><div class="n">Modèle 3</div><div><h2>Grille de jeu</h2><span>Les tuiles se retournent (rouge, jaune) jusqu'à trouver MOTUS.</span></div></div>
-    <div class="card c4" data-go="4"><div class="n">Modèle 4 <span class="new">NOUVEAU</span></div><div><h2>L'orange</h2><span>Un cercle en quartiers vu d'en haut ; chaque quartier s'allume avec une lettre.</span></div></div>
-    <div class="card c5" data-go="5"><div class="n">Modèle 5 <span class="new">NOUVEAU</span></div><div><h2>Boutons 3D</h2><span>Des touches en relief s'enfoncent une à une et la lettre apparaît.</span></div></div>
-    <div class="card c6" data-go="6"><div class="n">Modèle 6 <span class="new">NOUVEAU</span></div><div><h2>Boutons en rond</h2><span>Mélange des deux : boutons 3D disposés en cercle, vus d'en haut.</span></div></div>
-  </div>
-  <p class="sound">🔊 Monte le son : les modèles ont des effets sonores.</p>
+  <p>Variantes de l'ouverture du jeu, basées sur l'animation actuelle (une lettre à la fois avec les bips) et sur l'effet de victoire. Chacune dure environ 3 secondes. Monte le son 🔊</p>
+  <div class="liste" id="liste"></div>
 </section>
 
-<!-- 1 -->
-<section id="s1" class="screen">
-  <div class="topbar"><button class="pill back">← Choix</button><button class="pill replay">↻ Rejouer</button></div>
-  <div class="row" id="row1"></div>
-  <div class="tag">Trouve le mot caché en 6 essais</div>
-  <button class="play">JOUER</button>
-</section>
-
-<!-- 2 -->
-<section id="s2" class="screen">
-  <div class="topbar"><button class="pill back">← Choix</button><button class="pill replay">↻ Rejouer</button></div>
-  <div class="iris" id="iris">
-    <div class="orbit">
-      <div class="ring" id="ring"></div>
-      <div class="slide"><b>6</b><small>essais pour trouver</small></div>
-      <div class="slide"><b>8</b><small>langues</small></div>
-      <div class="slide"><b>🟥🟡</b><small>bien ou mal placé</small></div>
-      <div class="word2" id="word2">MOTUS</div>
-    </div>
-    <div class="tag">Le jeu de mots, partout avec toi</div>
-    <button class="play">JOUER</button>
-  </div>
-</section>
-
-<!-- 3 -->
-<section id="s3" class="screen">
-  <div class="topbar"><button class="pill back">← Choix</button><button class="pill replay">↻ Rejouer</button></div>
-  <div class="board" id="board"></div>
-  <div class="tag">Rouge : bien placé · Jaune : mal placé</div>
-  <button class="play">JOUER</button>
-</section>
-
-<!-- 4 -->
-<section id="s4" class="screen">
-  <div class="topbar"><button class="pill back">← Choix</button><button class="pill replay">↻ Rejouer</button></div>
-  <svg class="orange" id="orange" viewBox="-100 -100 200 200"></svg>
-  <div class="title">MOTUS</div>
-  <div class="tag">Un mot, cinq lettres, six essais</div>
-  <button class="play">JOUER</button>
-</section>
-
-<!-- 5 -->
-<section id="s5" class="screen">
-  <div class="topbar"><button class="pill back">← Choix</button><button class="pill replay">↻ Rejouer</button></div>
-  <div class="keys" id="keys"></div>
-  <div class="tag">Appuie, devine, gagne</div>
-  <button class="play">JOUER</button>
-</section>
-
-<!-- 6 -->
-<section id="s6" class="screen">
-  <div class="topbar"><button class="pill back">← Choix</button><button class="pill replay">↻ Rejouer</button></div>
-  <div class="dial" id="dial"><div class="hub" id="hub">MOTUS</div></div>
-  <div class="tag">Le jeu de mots, partout avec toi</div>
-  <button class="play">JOUER</button>
+<section id="ecran" class="screen">
+  <div class="fond" id="fond"></div>
+  <div class="topbar"><button class="pill" id="retour">← Choix</button><button class="pill" id="rejouer">↻ Rejouer</button></div>
+  <div class="mot" id="mot"></div>
+  <span class="sous">Le jeu du mot caché · rouge = bien placé, jaune = mal placé</span>
+  <button class="tap">Touchez pour commencer</button>
+  <div class="blanc" id="blanc"></div>
+  <div class="confettis" id="confettis"></div>
+  <div class="nom" id="nom"></div>
 </section>
 
 <script>
-/* ---------- Son (Web Audio, aucun fichier) ---------- */
-let ac;
-function audio(){ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ac&&ac.state==='suspended') ac.resume(); return ac; }
-function tone(freq,dur=0.12,type='square',vol=0.15,when=0,slide=0){
-  const a=audio(); if(!a) return;
-  const t=a.currentTime+when, o=a.createOscillator(), g=a.createGain();
-  o.type=type; o.frequency.setValueAtTime(freq,t);
-  if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+dur);
-  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.05);
-}
-function noise(dur=0.06,vol=0.08,freq=2500,when=0){
-  const a=audio(); if(!a) return;
-  const b=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate), d=b.getChannelData(0);
-  for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length);
-  const s=a.createBufferSource(), g=a.createGain(), f=a.createBiquadFilter();
-  f.type='bandpass'; f.frequency.value=freq; s.buffer=b; g.gain.value=vol;
-  s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime+when);
-}
-const chord=(notes,when=0,type='triangle',dur=0.5)=>notes.forEach(n=>tone(n,dur,type,0.11,when));
-const click=()=>{noise(.04,.12,1800);tone(140,.05,'square',.06);};
-const NOTES=[523,587,659,784,880];
+/* ===================== SONS : les vrais fichiers du jeu, sinon le même synthé ===================== */
+let ctx, buffers={};
+function contexte(){ if(!ctx){ try{ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;} charger(); } if(ctx.state==='suspended') ctx.resume(); return ctx; }
+function charger(){ for(const [n,f] of [['rouge','sons/lettre-bonne.mp3'],['gagne','sons/mot-trouve.mp3']])
+  fetch(f).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>buffers[n]=b).catch(()=>{}); }
+function ton(f,t0,d,type='square',vol=.12){ const c=contexte(); if(!c) return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0; o.type=type; o.frequency.value=f;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+d+.05); }
+const synth={ rouge:()=>{ton(880,0,.18,'square',.1);ton(1760,0,.12,'sine',.05);},
+  gagne:()=>[523,659,784,1047,784,1047].forEach((f,i)=>ton(f,i*.11,i>4?.6:.14,'square',.08)) };
+function jouer(n){ const c=contexte(); if(!c) return;
+  if(buffers[n]){ const s=c.createBufferSource(); s.buffer=buffers[n]; s.connect(c.destination); s.start(); } else synth[n](); }
 
-/* ---------- Navigation ---------- */
-let timers=[];
-const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
-const clearAll=()=>{timers.forEach(clearTimeout);timers=[];};
-const WORD='MOTUS';
-const $=id=>document.getElementById(id);
+/* ===================== OUTILS ===================== */
+const $=id=>document.getElementById(id), MOT='MOTUS';
+let minuteurs=[], gen=0;
+const plus_tard=(f,ms)=>minuteurs.push(setTimeout(f,ms));
+const pause=ms=>new Promise(r=>minuteurs.push(setTimeout(r,ms)));
+const tuiles=()=>[...$('mot').children];
+function allumer(t){ t.classList.remove('revele'); void t.offsetWidth; t.classList.add('r','revele'); }
+function finir(){ $('ecran').classList.add('montre'); }
 
-function show(id){
-  clearAll();
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const el=$(id==='menu'?'menu':'s'+id); el.classList.add('active');
-  el.querySelectorAll('.play,.tag,.title').forEach(x=>x.classList.remove('show'));
-  if(id!=='menu') RUN[id]();
+function fondLettres(){
+  const al='ABCDEFGHIJKLMNOPQRSTUVWXYZ', n=16;
+  $('fond').innerHTML=Array.from({length:n},(_,i)=>{
+    const type=i%5===0?'r':i%5===2?'y':'', t=22+Math.round(Math.random()*26), x=Math.round((i+Math.random())*100/n), d=16+Math.random()*14;
+    return `<i class="${type}" style="--x:${x}%;--t:${t}px;--d:${d.toFixed(1)}s;--dl:${(-Math.random()*d).toFixed(1)}s;--rot:${Math.round(Math.random()*60-30)}deg">${al[Math.floor(Math.random()*26)]}</i>`;}).join('');
 }
-function route(){ const h=location.hash.replace('#',''); show(RUN[h]?h:'menu'); }
-document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{audio(); location.hash=c.dataset.go;});
-document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{location.hash='';});
-document.querySelectorAll('.replay').forEach(b=>b.onclick=()=>{audio(); route();});
-document.querySelectorAll('.play').forEach(b=>b.onclick=()=>{tone(880,.1,'sine',.15);tone(1320,.15,'sine',.12,.08);});
+function confettis(n=70){
+  const cols=['#ff2d4a','#ffd60a','#3ee6ff','#ffffff','#9b7bff'];
+  $('confettis').innerHTML=Array.from({length:n},()=>{const a=Math.random()*Math.PI*2,d=120+Math.random()*240;
+    return `<span style="background:${cols[Math.floor(Math.random()*5)]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-60}px;--r:${Math.random()*720}deg;animation-delay:${Math.random()*.2}s"></span>`;}).join('');
+}
+function etincelles(t,n=8,col){
+  for(let k=0;k<n;k++){ const e=document.createElement('span'), a=k/n*Math.PI*2+Math.random()*.4, d=40+Math.random()*35;
+    e.className='etincelle'; e.style.setProperty('--dx',Math.cos(a)*d+'px'); e.style.setProperty('--dy',Math.sin(a)*d+'px');
+    if(col) e.style.setProperty('--c',col); t.appendChild(e); setTimeout(()=>e.remove(),900); }
+}
+
+/* ===================== LES VARIANTES ===================== */
+const V=[
+ {id:'0', nom:'Actuelle (référence)', desc:'L’ouverture telle qu’elle est dans le jeu aujourd’hui.', ref:true,
+  async run(){ await pause(500);
+    for(const t of tuiles()){ allumer(t); jouer('rouge'); await pause(260); }
+    $('mot').classList.add('fini'); jouer('gagne'); await pause(300); finir(); }},
+
+ {id:'A', nom:'Balayage du projecteur', desc:'Un faisceau de lumière passe sur la rangée et allume chaque lettre à son passage, puis tout le mot flashe.',
+  async run(){ const m=$('mot'), f=document.createElement('div'); f.className='faisceau'; m.appendChild(f);
+    await pause(350); f.style.setProperty('--dur','1.5s'); f.classList.add('passe');
+    const ts=tuiles().filter(x=>x.tagName==='I');
+    ts.forEach((t,k)=>plus_tard(()=>{allumer(t);jouer('rouge');},150+k*270));
+    await pause(150+5*270+150);
+    $('ecran').classList.add('flash'); $('blanc').classList.add('go'); jouer('gagne');
+    m.classList.add('fini'); await pause(350); finir(); }},
+
+ {id:'B', nom:'Ampoules de spectacle', desc:'Chaque case a un cadre d’ampoules qui s’allume avec sa lettre, puis les ampoules clignotent en chenillard.',
+  async run(){ await pause(450);
+    for(const t of tuiles()){ allumer(t); jouer('rouge'); await pause(270); }
+    $('mot').classList.add('chase'); jouer('gagne'); await pause(300); finir();
+    await pause(2200); $('mot').classList.remove('chase'); $('mot').classList.add('fini'); }},
+
+ {id:'C', nom:'Éclats de lumière', desc:'Chaque lettre éclate avec des rayons, puis un grand soleil de rayons tourne derrière le mot.',
+  async run(){ await pause(450);
+    for(const t of tuiles()){ const r=document.createElement('span'); r.className='rayons'; t.appendChild(r);
+      void r.offsetWidth; r.classList.add('go'); allumer(t); jouer('rouge'); await pause(270); }
+    const g=document.createElement('div'); g.className='grandsRayons'; $('mot').prepend(g); void g.offsetWidth; g.classList.add('go');
+    $('blanc').classList.add('go'); jouer('gagne'); $('mot').classList.add('fini'); await pause(300); finir(); }},
+
+ {id:'D', nom:'Ondes lumineuses', desc:'Chaque lettre envoie une onde rouge ; à la fin une grande onde part du mot et les cases respirent.',
+  async run(){ await pause(450);
+    for(const t of tuiles()){ const o=document.createElement('span'); o.className='onde'; t.appendChild(o); setTimeout(()=>o.remove(),850);
+      allumer(t); jouer('rouge'); await pause(270); }
+    const o=document.createElement('span'); o.className='grandeOnde'; $('mot').appendChild(o);
+    jouer('gagne'); $('ecran').classList.add('respire'); await pause(300); finir(); }},
+
+ {id:'E', nom:'Depuis le centre, avec étincelles', desc:'Le T s’allume en premier, puis les lettres s’ouvrent vers les côtés en lançant des étincelles.',
+  async run(){ const ts=tuiles(); await pause(450);
+    for(const grp of [[2],[1,3],[0,4]]){ grp.forEach(i=>{allumer(ts[i]);etincelles(ts[i]);}); jouer('rouge'); await pause(360); }
+    jouer('gagne'); ts.forEach(t=>etincelles(t,6,'#3ee6ff'));
+    const m=$('mot'); for(let k=0;k<7;k++){ const s=document.createElement('span'); s.className='scintille';
+      s.style.left=Math.random()*100+'%'; s.style.top=(Math.random()>.5?-18:'')+'px'; if(!s.style.top) s.style.bottom='-18px';
+      s.style.setProperty('--dl',(Math.random()*1.2).toFixed(2)+'s'); m.appendChild(s); }
+    m.classList.add('fini'); await pause(250); finir(); }},
+
+ {id:'F', nom:'Victoire (comme une grille gagnée)', desc:'Les lettres tombent vite, puis la rangée saute avec les confettis et le son « mot trouvé ».',
+  async run(){ await pause(400);
+    for(const t of tuiles()){ allumer(t); jouer('rouge'); await pause(200); }
+    await pause(150); $('mot').classList.add('gagne'); jouer('gagne'); confettis();
+    await pause(700); $('mot').classList.remove('gagne'); $('mot').classList.add('fini'); finir(); }},
+
+ {id:'G', nom:'Cases qui grésillent', desc:'Chaque case s’allume en vacillant comme une enseigne, puis un cadre lumineux entoure le mot.',
+  async run(){ await pause(450);
+    for(const t of tuiles()){ t.classList.add('r','vacille'); jouer('rouge'); await pause(280); }
+    const c=document.createElement('div'); c.className='cadre'; $('mot').prepend(c); void c.offsetWidth; c.classList.add('go');
+    jouer('gagne'); $('mot').classList.add('fini'); await pause(300); finir(); }},
+];
+
+/* ===================== NAVIGATION ===================== */
+$('liste').innerHTML=V.map(v=>`<button class="carte ${v.ref?'ref':''}" data-id="${v.id}"><small>${v.ref?'RÉFÉRENCE':'VARIANTE '+v.id}</small><b>${v.nom}</b><span>${v.desc}</span></button>`).join('');
+document.querySelectorAll('.carte').forEach(c=>c.onclick=()=>{contexte(); location.hash=c.dataset.id;});
+$('retour').onclick=()=>location.hash='';
+$('rejouer').onclick=()=>{contexte(); route();};
+$('ecran').querySelector('.tap').onclick=()=>ton(1400,0,.04,'square',.06);
+
+function lancer(v){
+  minuteurs.forEach(clearTimeout); minuteurs=[]; const g=++gen;
+  const e=$('ecran'); e.className='screen active v'+v.id;
+  $('blanc').className='blanc'; $('confettis').innerHTML='';
+  $('mot').className='mot'; $('mot').innerHTML=[...MOT].map((l,k)=>`<i style="--k:${k}"><b>${l}</b></i>`).join('');
+  $('nom').textContent=(v.ref?'RÉFÉRENCE':'VARIANTE '+v.id)+' · '+v.nom.toUpperCase();
+  fondLettres(); v.run();
+}
+function route(){
+  const v=V.find(x=>x.id===location.hash.slice(1));
+  if(!v){ minuteurs.forEach(clearTimeout); $('ecran').className='screen'; $('menu').classList.add('active'); return; }
+  $('menu').classList.remove('active'); lancer(v);
+}
 window.addEventListener('hashchange',route);
-const finish=(sec,ms)=>{later(()=>sec.querySelector('.tag').classList.add('show'),ms);later(()=>sec.querySelector('.play').classList.add('show'),ms+200);};
-
-/* ---------- 1 : lettre par lettre (≈2,8 s) ---------- */
-function run1(){
-  const row=$('row1');
-  row.innerHTML=WORD.split('').map(()=>'<div class="t1"></div>').join('');
-  [...row.children].forEach((t,i)=>later(()=>{t.textContent=WORD[i];t.classList.add('on');tone(NOTES[i],.13,'square',.12);},300+i*360));
-  later(()=>chord([523,659,784,1047]),300+5*360+80);
-  finish($('s1'),300+5*360+300);
-}
-
-/* ---------- 2 : ouverture circulaire (≈3,5 s) ---------- */
-function run2(){
-  const iris=$('iris'), slides=[...document.querySelectorAll('#s2 .slide')], ring=$('ring'), w=$('word2');
-  iris.classList.remove('open'); void iris.offsetWidth;
-  w.classList.remove('show'); ring.style.opacity=0;
-  slides.forEach(s=>{s.style.transition='none';s.style.opacity=0;s.style.transform='scale(.3)';});
-  later(()=>{iris.classList.add('open');tone(180,.7,'sine',.2,0,900);},100);
-  const R='calc(min(78vw,360px) * -0.32)';
-  slides.forEach((s,i)=>{
-    later(()=>{s.style.transition='transform .3s cubic-bezier(.3,1.4,.5,1),opacity .2s';
-      s.style.opacity=1; s.style.transform='rotate(0deg) translateY(0) rotate(0deg) scale(1)'; tone(660+i*110,.1,'sine',.15);},650+i*330);
-    later(()=>{const a=i*120; s.style.transition='transform .3s ease-in-out';
-      s.style.transform=`rotate(${a}deg) translateY(${R}) rotate(${-a}deg) scale(.55)`; noise(.08,.05);},650+i*330+230);
-  });
-  const tSpin=650+3*330+230;
-  later(()=>{
-    ring.style.transition='opacity .3s'; ring.style.opacity=1; let start=null;
-    const spin=ts=>{ if(!$('s2').classList.contains('active')) return;
-      if(!start) start=ts; const p=Math.min((ts-start)/800,1), e=1-Math.pow(1-p,3);
-      slides.forEach((s,i)=>{const a=i*120+e*360; s.style.transition='none';
-        s.style.transform=`rotate(${a}deg) translateY(${R}) rotate(${-a}deg) scale(${.55-e*.2})`; s.style.opacity=1-e*.6;});
-      if(p<1) requestAnimationFrame(spin);};
-    requestAnimationFrame(spin); tone(300,.8,'sawtooth',.05,0,1200);
-  },tSpin);
-  later(()=>{w.classList.add('show');chord([392,523,659,784]);},tSpin+750);
-  finish($('s2'),tSpin+1000);
-}
-
-/* ---------- 3 : grille (≈3 s) ---------- */
-function run3(){
-  const rows=[['MOUTS','rrbyy'],['MOTSU','rrryy'],['MOTUS','rrrrr']];
-  const board=$('board');
-  board.innerHTML=rows.map(([w,c])=>'<div class="row">'+w.split('').map((l,i)=>
-    `<div class="t3"><div class="in"><div class="f">${i===0?'M':''}</div><div class="b ${c[i]==='r'?'red':c[i]==='y'?'yel':'blue'}">${l}</div></div></div>`).join('')+'</div>').join('');
-  let t=250;
-  [...board.children].forEach((r,ri)=>{
-    [...r.children].forEach((tile,i)=>{const col=rows[ri][1][i];
-      later(()=>{tile.classList.add('flip');
-        if(col==='r') tone(740,.09,'square',.09); else if(col==='y') tone(520,.09,'triangle',.13); else noise(.05,.06);},t+i*95);});
-    t+=5*95+280;
-  });
-  later(()=>chord([523,659,784,1047],0,'square',.45),t-200);
-  finish($('s3'),t);
-}
-
-/* ---------- 4 : l'orange (≈2,9 s) ---------- */
-function wedge(a0,a1,r0,r1){ // angles en degrés, 0 = haut
-  const p=(a,r)=>{const t=(a-90)*Math.PI/180;return [(r*Math.cos(t)).toFixed(2),(r*Math.sin(t)).toFixed(2)];};
-  const [x0,y0]=p(a0,r1),[x1,y1]=p(a1,r1),[x2,y2]=p(a1,r0),[x3,y3]=p(a0,r0);
-  return `M${x0},${y0} A${r1},${r1} 0 0 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 0 0 ${x3},${y3}Z`;
-}
-function run4(){
-  const o=$('orange'), n=5, step=360/n, gap=4;
-  let svg=`<defs><radialGradient id="pulp" cx="0" cy="0" r="90" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffd166"/><stop offset=".55" stop-color="#ff9f1c"/><stop offset="1" stop-color="#f77f00"/></radialGradient></defs>
-    <circle r="97" fill="#e85d04"/><circle r="97" fill="none" stroke="#9a3412" stroke-width="2"/>
-    <circle r="90" fill="#fff4e0"/>`;
-  for(let i=0;i<n;i++){
-    const a0=i*step-step/2+gap/2, a1=(i+1)*step-step/2-gap/2, mid=i*step, t=(mid-90)*Math.PI/180;
-    // petites lignes de pulpe dans le quartier
-    let lines=''; for(let k=1;k<4;k++){const aa=a0+(a1-a0)*k/4, tt=(aa-90)*Math.PI/180;
-      lines+=`<line x1="${(20*Math.cos(tt)).toFixed(1)}" y1="${(20*Math.sin(tt)).toFixed(1)}" x2="${(78*Math.cos(tt)).toFixed(1)}" y2="${(78*Math.sin(tt)).toFixed(1)}" stroke="#fff6" stroke-width="1.2"/>`;}
-    svg+=`<g class="seg" data-dx="${(6*Math.cos(t)).toFixed(1)}" data-dy="${(6*Math.sin(t)).toFixed(1)}">
-      <path d="${wedge(a0,a1,12,84)}" fill="url(#pulp)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>${lines}
-      <text x="${(52*Math.cos(t)).toFixed(1)}" y="${(52*Math.sin(t)).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${WORD[i]}</text></g>`;
-  }
-  svg+=`<circle r="10" fill="#fff4e0"/>`;
-  o.innerHTML=svg;
-  o.classList.remove('in'); void o.getBoundingClientRect();
-  later(()=>{o.classList.add('in');tone(200,.5,'sine',.15,0,600);},80);
-  const segs=[...o.querySelectorAll('.seg')];
-  segs.forEach((s,i)=>later(()=>{
-    s.classList.add('lit'); s.style.transform=`translate(${s.dataset.dx}px,${s.dataset.dy}px)`;
-    tone(NOTES[i],.12,'triangle',.16); noise(.03,.05,3000);
-    setTimeout(()=>s.style.transform='',220);
-  },650+i*280));
-  const end=650+5*280;
-  later(()=>{$('s4').querySelector('.title').classList.add('show');chord([523,659,784,1047]);},end);
-  finish($('s4'),end+300);
-}
-
-/* ---------- 5 : boutons 3D (≈2,8 s) ---------- */
-function run5(){
-  const k=$('keys');
-  k.innerHTML=WORD.split('').map(()=>'<div class="key"></div>').join('');
-  let tl=$('s5').querySelector('.title'); if(!tl){tl=document.createElement('div');tl.className='title';tl.textContent='MOTUS';k.after(tl);}
-  const keys=[...k.children];
-  keys.forEach((key,i)=>{
-    later(()=>{key.classList.add('down');click();},350+i*340);
-    later(()=>{key.textContent=WORD[i];key.classList.add('on');tone(NOTES[i],.11,'square',.1);},350+i*340+90);
-    later(()=>key.classList.remove('down'),350+i*340+200);
-  });
-  const end=350+5*340;
-  later(()=>{keys.forEach((key,i)=>{setTimeout(()=>key.classList.add('down'),i*40);setTimeout(()=>key.classList.remove('down'),i*40+120);});
-    tl.classList.add('show');chord([523,659,784,1047]);},end);
-  finish($('s5'),end+300);
-}
-
-/* ---------- 6 : boutons en rond (≈3 s) ---------- */
-function run6(){
-  const d=$('dial'), hub=$('hub');
-  d.querySelectorAll('.btn').forEach(b=>b.remove()); hub.classList.remove('show');
-  WORD.split('').forEach((l,i)=>{const t=(i*72-90)*Math.PI/180, b=document.createElement('div');
-    b.className='btn'; b.style.left=(50+33*Math.cos(t))+'%'; b.style.top=(50+33*Math.sin(t))+'%'; d.appendChild(b);});
-  d.classList.remove('in'); void d.offsetWidth;
-  later(()=>{d.classList.add('in');tone(220,.4,'sine',.14,0,500);},80);
-  const btns=[...d.querySelectorAll('.btn')];
-  btns.forEach((b,i)=>{
-    later(()=>{b.classList.add('down');click();},550+i*300);
-    later(()=>{b.textContent=WORD[i];b.classList.add('on');tone(NOTES[i],.11,'triangle',.15);},550+i*300+80);
-    later(()=>b.classList.remove('down'),550+i*300+180);
-  });
-  const end=550+5*300;
-  later(()=>{hub.classList.add('show');chord([523,659,784,1047]);},end);
-  finish($('s6'),end+250);
-}
-
-const RUN={1:run1,2:run2,3:run3,4:run4,5:run5,6:run6};
 route();
 </script>
 </body>
