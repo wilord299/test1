@@ -79,6 +79,7 @@ button{font:inherit;cursor:pointer;border:none}
 .mot i.passe{animation:flashBlanc .45s ease-out}
 /* formes de roue */
 .roue.boule{border:none;background:radial-gradient(circle at 34% 30%,#fff 0 8%,#ff9aa8 16%,var(--rouge) 46%,#7a0013 100%);box-shadow:0 0 18px var(--rouge),0 6px 14px #0008}
+.roue.bouleJaune{border:none;background:radial-gradient(circle at 34% 30%,#fff 0 9%,#fff3a0 18%,var(--jaune) 48%,#b88a00 100%);box-shadow:0 0 18px var(--jaune),0 6px 14px #0008}
 .roue.anneau{background:transparent;border:7px solid var(--rouge);box-shadow:0 0 16px var(--rouge),inset 0 0 12px var(--rouge)}
 .roue.anneau::before{content:"";position:absolute;inset:3px;border-radius:50%;border:3px dashed #fff}
 .roue.engrenage{border:none;box-shadow:none;filter:drop-shadow(0 0 8px var(--rouge));
@@ -334,8 +335,8 @@ const V=[
 
  {id:'H', nom:'Jaune → rouge, roue, carré, éclat', desc:'La version de base : roue rouge à rayons, carré blanc lumineux, confettis, cadre cyan.', famille:true,
   run:()=>sequenceH({})},
- {id:'H1', nom:'Boule sur les lettres · cadre doré', desc:'Une boule rouge brillante roule par-dessus les cases ; carré cyan ; éclat en rayons ; double cadre doré.', famille:true,
-  run:()=>sequenceH({roue:'boule',chemin:'dessus',taille:.6,carre:'cyan',eclat:'rayons',cadre:'or'})},
+ {id:'H1', nom:'Boule jaune qui rebondit · cadre simple', desc:'Une boule jaune brillante rebondit sur chaque lettre ; carré cyan ; éclat en rayons ; cadre simple autour du mot.', famille:true,
+  run:()=>sequenceH({roue:'bouleJaune',chemin:'rebond',taille:.55,haut:.9,carre:'cyan',eclat:'rayons',cadre:'cyan'})},
  {id:'H2', nom:'Anneau qui saute de lettre en lettre', desc:'Un anneau néon rebondit sur chaque lettre ; carré en comète avec traînée ; onde de choc ; cadre arc-en-ciel qui tourne.', famille:true,
   run:()=>sequenceH({roue:'anneau',chemin:'rebond',taille:.7,carre:'comete',eclat:'onde',cadre:'arcenciel'})},
  {id:'H3', nom:'Engrenage sous le mot · cadre qui se dessine', desc:'Un engrenage roule sous la rangée comme sur un rail ; carré doré ; étincelles ; le cadre se trace tout seul.', famille:true,
